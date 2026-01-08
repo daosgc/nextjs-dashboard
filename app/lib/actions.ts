@@ -21,9 +21,22 @@ const FormSchema = z.object({
   date: z.string(),
 });
 
+const CustomerSchema = z.object({
+  id: z.string(),
+  name: z.string({
+    invalid_type_error: 'Please add a customer name.',
+  }),
+  email: z
+    .string()
+    .min(1, { message: "This field has to be filled." })
+    .email("This is not a valid email."),
+  image_url: z.string(),
+});
+
 // Use Zod to add and update the expected types
 const UpdateInvoice = FormSchema.omit({ id: true, date: true });
 const CreateInvoice = FormSchema.omit({ id: true, date: true });
+const CreateCustomer = CustomerSchema.omit({ id: true, image_url: true });
 
 export async function createInvoice(prevState: State, formData: FormData) {
     // Validate form using Zod
@@ -118,6 +131,40 @@ export async function authenticate(
     throw error;
   }
 }
+
+export async function createCustomer(prevState: State, formData: FormData) {
+    // Validate form using Zod
+  const validatedFields = CreateCustomer.safeParse({
+    name: formData.get('name'),
+    email: formData.get('email'),
+  });
+ 
+  // If form validation fails, return errors early. Otherwise, continue.
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Missing Fields. Failed to Create Customer.',
+    };
+  }
+ 
+  // Prepare data for insertion into the database
+  const { name, email } = validatedFields.data;
+  const image_url = "";
+  try {
+    await sql`
+        INSERT INTO customers (name, email, image_url)
+        VALUES (${name}, ${email}, ${image_url})
+    `;
+  } catch (e) {
+    console.error('error', e);
+     return {
+      message: 'Database Error: Failed to Create Customer.',
+    };
+  }
+
+  revalidatePath('/dashboard/customers');
+  redirect('/dashboard/customers');
+};
 
 export type State = {
   errors?: {
