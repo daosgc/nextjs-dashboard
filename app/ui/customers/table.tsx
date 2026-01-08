@@ -1,10 +1,4 @@
 import Image from 'next/image';
-import { lusitana } from '@/app/ui/fonts';
-import Search from '@/app/ui/search';
-import {
-  CustomersTableType,
-  FormattedCustomersTable,
-} from '@/app/lib/definitions';
 import { fetchFilteredCustomers } from '@/app/lib/data';
 
 export default async function CustomersTable({
@@ -14,7 +8,7 @@ export default async function CustomersTable({
   query: string;
   currentPage: number;
 }) {
-  const customers = await fetchFilteredCustomers(query); // Pending implement pagination
+  const customers = await fetchFilteredCustomers(query, currentPage);
 
   return (
     <div className="w-full">
