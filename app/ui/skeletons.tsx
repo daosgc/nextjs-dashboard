@@ -216,3 +216,10 @@ export function InvoicesTableSkeleton() {
     </div>
   );
 }
+
+// Pending finish the skeleton
+export function CustomersTableSkeleton() {
+  return (
+    <div>Loading...</div>
+  )
+}
